@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MailBlast — Smart Job Referral Email Sender</title>
+  <meta name="description" content="Upload your Excel contact list and send personalised job referral emails to HR professionals automatically." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background blobs -->
+  <div class="bg-blob blob-1"></div>
+  <div class="bg-blob blob-2"></div>
+  <div class="bg-blob blob-3"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">✉️</span>
+      <span class="logo-text">Mail<span class="accent">Blast</span></span>
+    </div>
+    <p class="header-sub">Automated Job Referral Email Sender</p>
+  </header>
+
+  <main class="main-container">
+
+    <!-- Step 1: SMTP Config -->
+    <section class="card" id="card-smtp">
+      <div class="card-header">
+        <span class="step-badge">1</span>
+        <div>
+          <h2 class="card-title">Gmail Configuration</h2>
+          <p class="card-sub">Your Gmail credentials for sending emails</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="gmailUser">Gmail Address</label>
+          <input type="email" id="gmailUser" placeholder="yourname@gmail.com" required />
+        </div>
+        <div class="form-group">
+          <label for="gmailAppPassword">
+            App Password
+            <a href="https://myaccount.google.com/apppasswords" target="_blank" class="help-link">How to get?</a>
+          </label>
+          <div class="password-wrapper">
+            <input type="password" id="gmailAppPassword" placeholder="xxxx xxxx xxxx xxxx" required />
+            <button class="toggle-pw" id="togglePw" type="button" title="Show/Hide">👁</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h3 class="section-label">Sender Profile</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="senderName">Your Full Name</label>
+          <input type="text" id="senderName" value="Ashutosh Kumar" />
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="text" id="phone" value="8797994427" />
+        </div>
+        <div class="form-group">
+          <label for="linkedin">LinkedIn URL</label>
+          <input type="text" id="linkedin" value="https://www.linkedin.com/in/ashutosh-kumar21/" />
+        </div>
+        <div class="form-group">
+          <label for="delayMs">Delay Between Emails (ms)</label>
+          <input type="number" id="delayMs" value="2000" min="500" max="10000" />
+          <span class="field-hint">2000ms = 2 seconds — reduces spam risk</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: File Upload -->
+    <section class="card" id="card-files">
+      <div class="card-header">
+        <span class="step-badge">2</span>
+        <div>
+          <h2 class="card-title">Upload Files</h2>
+          <p class="card-sub">Contact list (Excel/CSV) and your resume (PDF)</p>
+        </div>
+      </div>
+
+      <div class="upload-grid">
+        <!-- Contact file -->
+        <div class="upload-zone" id="contactZone">
+          <div class="upload-icon">📊</div>
+          <p class="upload-title">Contact List</p>
+          <p class="upload-hint">Excel (.xlsx, .xls) or CSV<br>Columns: <strong>Name, Email, Title, Company</strong></p>
+          <label class="btn btn-outline" for="contactFile">Choose File</label>
+          <input type="file" id="contactFile" accept=".xlsx,.xls,.csv" hidden />
+          <div class="file-chosen" id="contactFileChosen"></div>
+        </div>
+
+        <!-- Resume file -->
+        <div class="upload-zone" id="resumeZone">
+          <div class="upload-icon">📄</div>
+          <p class="upload-title">Resume <span class="optional-tag">Optional</span></p>
+          <p class="upload-hint">PDF file to attach with each email</p>
+          <label class="btn btn-outline" for="resumeFile">Choose File</label>
+          <input type="file" id="resumeFile" accept=".pdf" hidden />
+          <div class="file-chosen" id="resumeFileChosen"></div>
+        </div>
+      </div>
+
+      <!-- Preview button -->
+      <div class="actions-row">
+        <button class="btn btn-secondary" id="previewBtn" disabled>
+          <span class="btn-icon">🔍</span> Preview Contacts
+        </button>
+      </div>
+    </section>
+
+    <!-- Contact Preview Table -->
+    <section class="card hidden" id="card-preview">
+      <div class="card-header">
+        <span class="step-badge">3</span>
+        <div>
+          <h2 class="card-title">Contact Preview</h2>
+          <p class="card-sub"><span id="contactCount">0</span> contacts found</p>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table id="contactTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Title</th>
+              <th>Company</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="contactTableBody"></tbody>
+        </table>
+      </div>
+      <div class="actions-row">
+        <button class="btn btn-primary" id="sendBtn">
+          <span class="btn-icon">🚀</span> Send All Emails
+        </button>
+      </div>
+    </section>
+
+    <!-- Progress Panel -->
+    <section class="card hidden" id="card-progress">
+      <div class="card-header">
+        <span class="step-badge">4</span>
+        <div>
+          <h2 class="card-title">Sending Emails...</h2>
+          <p class="card-sub" id="progressSubtitle">Preparing...</p>
+        </div>
+      </div>
+
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div class="progress-stats">
+        <span class="stat sent">✅ Sent: <strong id="sentCount">0</strong></span>
+        <span class="stat failed">❌ Failed: <strong id="failedCount">0</strong></span>
+        <span class="stat total">📧 Total: <strong id="totalCount">0</strong></span>
+      </div>
+
+      <div class="log-box" id="logBox"></div>
+
+      <div class="actions-row hidden" id="doneActions">
+        <button class="btn btn-secondary" id="restartBtn">
+          <span class="btn-icon">🔄</span> Send Another Batch
+        </button>
+        <button class="btn btn-primary" id="downloadReportBtn">
+          <span class="btn-icon">📥</span> Download Report
+        </button>
+      </div>
+    </section>
+
+    <!-- Email Preview Modal Trigger -->
+    <section class="card" id="card-emailpreview">
+      <div class="card-header">
+        <span class="step-badge">✉</span>
+        <div>
+          <h2 class="card-title">Email Template Preview</h2>
+          <p class="card-sub">This is what each recipient will receive</p>
+        </div>
+      </div>
+      <div class="email-preview-box">
+        <div class="email-meta">
+          <span class="email-field"><b>Subject:</b> Request for Suitable Job Opportunity and Referral</span>
+        </div>
+        <div class="email-body" id="emailBodyPreview"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Built with ❤️ by Ashutosh Kumar &nbsp;|&nbsp; MailBlast v1.0</p>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
